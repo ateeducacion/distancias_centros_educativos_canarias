@@ -4,11 +4,14 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import hashlib
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import time
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from .errors import ValidationError
@@ -56,15 +59,26 @@ def fetch_manifest_sha256(url: str, key: str, timeout: float = 30) -> str:
     return manifest_sha256(payload, key)
 
 
+def is_transient(error: BaseException) -> bool:
+    """Return whether retrying a failed download may succeed."""
+    if isinstance(error, HTTPError):
+        return error.code >= 500 or error.code in (408, 429)
+    return isinstance(error, (OSError, HTTPException))
+
+
 def download(
     url: str,
     destination: Path,
     metadata_path: Path,
     timeout: float = 60,
-    retries: int = 3,
+    retries: int = 9,
     force: bool = False,
 ) -> DownloadMetadata:
-    """Download one source atomically and persist transport metadata."""
+    """Download one source atomically and persist transport metadata.
+
+    Transient failures are retried with exponential backoff: the default waits
+    about four minutes in total, enough to outlast short network outages.
+    """
     headers = {"User-Agent": "canarias-route-matrix/0.1"}
     if metadata_path.exists() and not force:
         old = json.loads(metadata_path.read_text(encoding="utf-8"))
@@ -112,14 +126,16 @@ def download(
                 encoding="utf-8",
             )
             return metadata
-        except BaseException:
+        except BaseException as error:
             try:
                 os.unlink(temp_path)
             except FileNotFoundError:
                 pass
-            if attempt + 1 == retries:
+            if attempt + 1 == retries or not is_transient(error):
                 raise
-            time.sleep(2**attempt)
+            delay = 2**attempt
+            print(f"Retrying {url} in {delay} s: {error}", file=sys.stderr)
+            time.sleep(delay)
 
     raise AssertionError("unreachable")
 

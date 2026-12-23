@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Retry source downloads for about four minutes on network errors and fail immediately on permanent ones such as a 404.
 - Declare the code licence as GPL-3.0-only everywhere, matching `LICENSE` (README, Python, PHP and JavaScript package metadata and the website said MIT), and name it in the website footer.
 - Show only the GitHub icon in the header and use 44 px touch targets for the header buttons.
 - Unify the footer with the other ATE sites and link them from every page.
