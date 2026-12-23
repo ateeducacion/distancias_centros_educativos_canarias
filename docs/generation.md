@@ -63,7 +63,7 @@ La generación completa se ejecuta en estos casos:
 
 - ejecución manual con la opción de reconstrucción activada;
 - cambios en `main` que afecten al generador, al formato o a la configuración;
-- comprobación semanal en la que el SHA-256 del CSV oficial de centros difiera del registrado en la última release.
+- ejecución semanal, siempre, con el último catálogo de centros y el último extracto de OpenStreetMap.
 
 Después de generar se comparan los SHA-256 de `canarias-distances.dat` y `centers.min.json` con los de la última release de datos. Si no cambian, se conserva la release existente. Si cambia alguno, se publica una nueva release:
 

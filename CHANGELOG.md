@@ -21,7 +21,7 @@
 - Reserve `98IINNNN` for airports and `99IINNNN` for ports, with stable island digits.
 - Build GitHub Pages from `main` with the latest published data snapshot.
 - Publish data releases as `data-YYYYMMDD-HHMM` only when the matrix or location metadata changes.
-- Check the official centers CSV weekly and rebuild when its SHA-256 changes.
+- Rebuild the data every week with the latest centers catalogue and OpenStreetMap extract, so road changes are picked up even when the centers do not change.
 - Decouple generated data versions from the Python and JavaScript package versions.
 - Store only road distances and remove duration generation, storage and API fields.
 - Use CEDIST04 with `uint16` decameter cells stored as byte planes (all low bytes then all high bytes per island) and reject values above 655,340 meters.

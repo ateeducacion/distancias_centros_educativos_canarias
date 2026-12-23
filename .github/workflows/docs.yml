@@ -40,7 +40,6 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           MANUAL_REBUILD: ${{ inputs.rebuild_data }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
 
@@ -49,35 +48,8 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             rebuild="${MANUAL_REBUILD:-true}"
           elif [ "$EVENT_NAME" = "schedule" ]; then
-            latest_tag="$(
-              gh release list \
-                --exclude-drafts \
-                --exclude-pre-releases \
-                --limit 100 \
-                --json tagName,publishedAt \
-                --jq "$(cat scripts/latest-data-release.jq)"
-            )"
-
-            if [ -z "$latest_tag" ]; then
-              rebuild=true
-            else
-              rm -rf previous-source .source-check
-              mkdir -p previous-source
-              gh release download "$latest_tag" \
-                --pattern manifest.json \
-                --dir previous-source
-
-              uv run python -m canarias_route_matrix.cli \
-                --cache-dir .source-check \
-                download-centers
-
-              current_sha="$(jq -r '.sha256' .source-check/centers.meta.json)"
-              previous_sha="$(jq -r '.centers_source.sha256 // ""' previous-source/manifest.json)"
-
-              if [ "$current_sha" != "$previous_sha" ]; then
-                rebuild=true
-              fi
-            fi
+            # OSM changes daily; the compare step skips the release if nothing changed.
+            rebuild=true
           elif [ -z "${BEFORE_SHA:-}" ] ||
             [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] ||
             ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then

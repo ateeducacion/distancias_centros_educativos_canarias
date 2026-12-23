@@ -3,7 +3,7 @@
 GitHub Pages se reconstruye desde la rama `main`, pero una publicación de documentación no regenera necesariamente la matriz. El workflow **Publish** decide primero si debe reconstruir los datos:
 
 - en una ejecución manual, según la opción de reconstrucción;
-- en la comprobación semanal, cuando cambia el SHA-256 del CSV oficial;
+- en la ejecución semanal, siempre, con el último catálogo de centros y el último extracto de OpenStreetMap;
 - en un `push` a `main`, cuando cambian el generador, el formato o su configuración.
 
 Si la reconstrucción produce cambios en `canarias-distances.dat` o `centers.min.json`, se crea una release `data-YYYYMMDD-HHMM` y se marca como la release más reciente. En caso contrario se conserva la release de datos existente. El despliegue copia siempre en `data/latest/` una versión verificada de esos artefactos.
